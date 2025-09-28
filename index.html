@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ar">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>مقلب (صفحة مزحة)</title>
+  <style>
+    /* تحذير: هذه صفحة مزح — لا تستخدم لخداع ضار */
+    html,body { height:100%; margin:0; font-family: "Segoe UI", Tahoma, sans-serif; background:#000; color:#0f0; overflow:hidden; }
+    #overlay {
+      position:fixed; inset:0; display:flex; align-items:center; justify-content:center; flex-direction:column;
+      background: rgba(0,0,0,0.85);
+      transition: opacity .5s;
+    }
+    h1 { font-size:6vmin; margin:0 0 1rem 0; text-shadow: 0 0 20px #0f0; letter-spacing:1px; }
+    p { font-size:2.4vmin; margin:0 0 1.5rem 0; color:#8ff; text-shadow:0 0 10px rgba(0,255,0,.2); }
+    #reveal {
+      display:none;
+      position:fixed;
+      inset:0;
+      background: linear-gradient(180deg, rgba(0,0,0,0.9), rgba(0,40,0,0.7));
+      color:white;
+      align-items:center;
+      justify-content:center;
+      flex-direction:column;
+      gap:1rem;
+    }
+    .btn {
+      background: #0f0; color:#000; border:none; padding:.6rem 1rem; border-radius:8px; cursor:pointer; font-weight:700;
+      box-shadow: 0 6px 18px rgba(0,255,0,0.08);
+    }
+    .small { font-size:1.6vmin; color:#cfc; text-align:center; max-width:850px; padding: 0 1rem; }
+    canvas { position:fixed; inset:0; display:block; }
+    /* make it obvious that it's a joke after reveal */
+    #reveal h2 { font-size:5vmin; color:#ffd700; text-shadow:0 0 12px rgba(255,215,0,.4); }
+  </style>
+</head>
+<body>
+  <!-- Canvas لتأثير الشفرة المتساقطة -->
+  <canvas id="c"></canvas>
+
+  <!-- واجهة مخيفة مؤقتاً -->
+  <div id="overlay">
+    <h1>!!! WARNING</h1>
+    <p>نظامك تعرض للاختراق — لا تُغلق هذه الصفحة</p>
+    <p style="font-size:2vmin;color:#f66">جاري جمع بيانات النظام (ياهطف)</p>
+  </div>
+
+  <!-- كشف المقلب -->
+  <div id="reveal" style="display:flex;">
+    <h2>تم تهكيرك من قبل هكريشن! </h2>
+    <p class="small">هذه صفحة مزاح فقط — لا يوجد اختراق حقيقي. اعتذر إذا أزعجتك. اضغط زر إعادة التشغيل للمقلب مرة ثانية أو أغلق الصفحة.</p>
+    <div>
+      <button class="btn" id="restart">أعد التشغيل</button>
+      <button class="btn" id="close">اغلق</button>
+    </div>
+  </div>
+
+<script>
+/*
+  تذكير: استعمال هذا الملف لخداع أو إرباك أشخاص بدون موافقتهم قد يكون مؤذيًا.
+  استخدمه فقط للمزاح مع من يعلم أنه موافق أو اجعل الرسالة تكشف عن أنها مزحة بسرعة.
+*/
+
+/* تأثير "Matrix rain" بسيط */
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+let w = canvas.width = innerWidth;
+let h = canvas.height = innerHeight;
+window.addEventListener('resize', ()=>{ w = canvas.width = innerWidth; h = canvas.height = innerHeight; initCols(); });
+
+let cols = [];
+function initCols(){
+  const colsCount = Math.floor(w / 14);
+  cols = Array.from({length: colsCount}, ()=> Math.random() * -1000);
+}
+initCols();
+
+function draw(){
+  ctx.fillStyle = "rgba(0,0,0,0.08)";
+  ctx.fillRect(0,0,w,h);
+  ctx.fillStyle = "#00ff66";
+  ctx.font = "14px monospace";
+  for(let i=0;i<cols.length;i++){
+    const x = i*14;
+    const y = cols[i];
+    const char = String.fromCharCode(33 + Math.floor(Math.random()*94));
+    ctx.fillText(char, x, y);
+    cols[i] = (y > h + Math.random()*1000) ? -20 - Math.random()*1000 : y + 14 + Math.random()*20;
+  }
+  requestAnimationFrame(draw);
+}
+draw();
+
+/* مؤقت الكشف عن أنه مقلب بعد 6 ثواني */
+const overlay = document.getElementById('overlay');
+const reveal = document.getElementById('reveal');
+let revealTimer = setTimeout(()=> {
+  overlay.style.opacity = "0";
+  setTimeout(()=> overlay.style.display = "none", 500);
+  reveal.style.display = "flex";
+}, 6000);
+
+/* أزرار تحكم */
+document.getElementById('restart').addEventListener('click', ()=>{
+  // إعادة العرض: إخفاء كشف المقلب والعودة للعرض المخيف 3 ثواني ثم كشف مرة ثانية
+  reveal.style.display = "none";
+  overlay.style.display = "flex";
+  overlay.style.opacity = "1";
+  clearTimeout(revealTimer);
+  revealTimer = setTimeout(()=> {
+    overlay.style.opacity = "0";
+    setTimeout(()=> overlay.style.display = "none", 500);
+    reveal.style.display = "flex";
+  }, 4000);
+});
+document.getElementById('close').addEventListener('click', ()=> {
+  // اغلاق النافذة إن أمكن أو إخفاء العناصر
+  try { window.close(); } catch(e) { reveal.style.display = "none"; overlay.style.display="none"; }
+});
+
+/* إذا أردت: بدل النصوص لتكون خاصة بك (باللهجة) */
+/* ملاحظة أخيرة: لا تستخدم هذه الصفحة لابتزاز أو إهانة أحد */
+</script>
+</body>
+</html>
